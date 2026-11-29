@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0e499c">
+  <title>Encontra CEC — Achados e Perdidos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="cec-header">
+    <!-- Faixa institucional superior vermelha CEC -->
+    <div class="cec-topstrip">
+      <div class="header-inner topstrip-inner">
+        <span class="school-label">CENTRO EDUCACIONAL COZZOLINO</span>
+        <div class="topstrip-tools">
+          <div class="api-status" id="apiStatus" role="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="apiStatusText">Conectando…</span>
+            <button class="retry-btn hidden" id="retryApi" type="button">Tentar novamente</button>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" title="Ativar modo escuro" aria-label="Ativar modo escuro" aria-pressed="false">☾</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de navegação principal azul royal CEC -->
+    <div class="cec-navbar">
+      <div class="header-inner navbar-inner">
+        <a class="brand" href="#" data-view="inicio" aria-label="Encontra CEC início">
+          <span class="brand-logo-wrap">
+            <span class="brand-logo" role="img" aria-label="Logo do Centro Educacional Cozzolino"></span>
+          </span>
+          <span class="brand-text">
+            <strong>encontra<span>CEC</span></strong>
+            <small>ACHADOS &amp; PERDIDOS</small>
+          </span>
+        </a>
+
+        <nav class="nav-links" id="navMenu" aria-label="Navegação principal">
+          <button class="nav-link active" type="button" data-view="inicio">Início</button>
+          <button class="nav-link" type="button" data-view="catalogo">Catálogo</button>
+          <button class="nav-link" type="button" data-view="devolucao">Devolução</button>
+          <button class="nav-link" type="button" data-view="auxiliares">Cadastros</button>
+          <button class="nav-link" type="button" data-view="meus">Salvos <span class="nav-badge saved-count hidden">0</span></button>
+        </nav>
+
+        <div class="navbar-actions">
+          <button class="nav-cta" id="navAddBtn" type="button">＋ Cadastrar</button>
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="navMenu">☰</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mini-header compacto exibido ao rolar a página -->
+  <nav class="mini-header" id="miniHeader" aria-label="Menu rápido" aria-hidden="true">
+    <button class="nav-link active" type="button" data-view="inicio">Início</button>
+    <button class="nav-link" type="button" data-view="catalogo">Catálogo</button>
+    <button class="nav-link" type="button" data-view="devolucao">Devolução</button>
+    <button class="nav-link" type="button" data-view="auxiliares">Cadastros</button>
+    <button class="nav-link" type="button" data-view="meus">Salvos <span class="nav-badge saved-count hidden">0</span></button>
+  </nav>
+
+  <main>
+    <!-- TELA 1: LANDING PAGE (BUSCA RÁPIDA, OVERVIEW GERAL E INFORMAÇÕES RÁPIDAS) -->
+    <section class="content-view active" id="view-inicio">
+      <!-- Bloco A: Hero Azul Royal com busca limpa -->
+      <div class="cec-hero">
+        <div class="hero-easter-eggs hidden" aria-hidden="true" hidden>
+          <span class="easter-egg egg-megaman" data-parallax-y="0.28" data-parallax-x="0.10" data-parallax-rot="-0.012"></span>
+          <span class="easter-egg egg-sonic" data-parallax-y="-0.30" data-parallax-x="0.18" data-parallax-rot="0.015"></span>
+          <span class="easter-egg egg-mj" data-parallax-y="0.26" data-parallax-x="-0.14" data-parallax-rot="-0.014"></span>
+          <span class="easter-egg egg-mordecai" data-parallax-y="-0.26" data-parallax-x="-0.12" data-parallax-rot="0.012"></span>
+        </div>
+        <div class="hero-spark spark-left" aria-hidden="true">✦</div>
+        <div class="hero-spark spark-right" aria-hidden="true">✦</div>
+        <div class="page-container hero-inner">
+          <p class="hero-eyebrow">ACHADOS E PERDIDOS · CEC</p>
+          <h1>Encontre o que ficou <span class="hero-yellow">na escola.</span></h1>
+          <p class="hero-subtitle">Consulte objetos encontrados, acompanhe devoluções e ajude a comunidade escolar.</p>
+
+          <div class="hero-search">
+            <label class="sr-only" for="heroSearch">Buscar objeto encontrado</label>
+            <input id="heroSearch" type="search" placeholder="Buscar mochila, garrafa, estojo, casaco..." autocomplete="off">
+            <button id="heroSearchButton" type="button">Buscar →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloco B: Faixa Vermelha CEC com 4 cards de Overview Geral (via GET /itens/resumo) -->
+      <div class="cec-actions-band">
+        <div class="red-easter-eggs hidden" aria-hidden="true" hidden>
+          <span class="easter-egg egg-kirby" data-parallax-y="0.26" data-parallax-x="-0.06" data-parallax-rot="-0.012"></span>
+          <span class="easter-egg egg-buda" data-parallax-y="0.18" data-parallax-x="0.04" data-parallax-rot="0.006"></span>
+          <span class="easter-egg egg-snake" data-parallax-y="0.24" data-parallax-x="0.06" data-parallax-rot="0.010"></span>
+          <span class="easter-egg egg-link" data-parallax-y="-0.24" data-parallax-x="0.08" data-parallax-rot="0.012"></span>
+          <span class="easter-egg egg-mimikyu" data-parallax-y="-0.28" data-parallax-x="-0.07" data-parallax-rot="-0.010"></span>
+          <span class="easter-egg egg-sora" data-parallax-y="-0.26" data-parallax-x="-0.06" data-parallax-rot="0.012"></span>
+        </div>
+        <div class="page-container">
+          <div class="band-heading">
+            <h2>Coleção dos achados e perdidos</h2>
+            <p>Biblioteca de itens da escola</p>
+          </div>
+
+          <div class="action-cards-grid">
+            <article class="action-card accent-red">
+              <strong class="stat-value" id="statOpen">—</strong>
+              <span class="action-kicker">AGUARDANDO RETIRADA</span>
+              <h3>Itens pendentes</h3>
+              <p>Objetos encontrados esperando pelo dono.</p>
+              <button class="card-pill-btn" type="button" data-filter-status="ENCONTRADO">Ver pendentes</button>
+            </article>
+
+            <article class="action-card accent-green">
+              <strong class="stat-value" id="statReturned">—</strong>
+              <span class="action-kicker">HISTÓRICO CONCLUÍDO</span>
+              <h3>Itens devolvidos</h3>
+              <p>Objetos já entregues à comunidade escolar.</p>
+              <button class="card-pill-btn" type="button" data-filter-status="DEVOLVIDO">Ver devolvidos</button>
+            </article>
+
+            <article class="action-card accent-blue">
+              <strong class="stat-value" id="statTotal">—</strong>
+              <span class="action-kicker">ACERVO COMPLETO</span>
+              <h3>Total no catálogo</h3>
+              <p>Todos os registros cadastrados na escola.</p>
+              <button class="card-pill-btn" type="button" data-filter-status="">Abrir catálogo</button>
+            </article>
+
+            <article class="action-card accent-gold">
+              <strong class="stat-value" id="statAux">—</strong>
+              <span class="action-kicker">ORGANIZAÇÃO</span>
+              <h3>Categorias e locais</h3>
+              <p id="auxSummaryText">Categorias e espaços ativos da escola.</p>
+              <button class="card-pill-btn" type="button" data-go="auxiliares">Gerenciar</button>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloco C: Faixa Branca com Como usar o site? + Card Dourado de Recentes -->
+      <div class="cec-info-band">
+        <div class="page-container">
+          <div class="info-heading">
+            <span class="info-tag">COMO USAR O SITE?</span>
+            <h2>Simples para quem perdeu e para quem encontrou.</h2>
+          </div>
+
+          <div class="info-split">
+            <div class="info-accordion" id="infoAccordion">
+              <article class="accordion-item open">
+                <button class="accordion-btn" type="button" aria-expanded="true">
+                  <span>Como procurar um objeto perdido</span>
+                  <span class="accordion-arrow" aria-hidden="true">⌄</span>
+                </button>
+                <div class="accordion-panel">
+                  <p>Use a busca acima ou abra o <strong>Catálogo</strong> para filtrar por situação, categoria, local e período em que o item foi encontrado.</p>
+                </div>
+              </article>
+
+              <article class="accordion-item">
+                <button class="accordion-btn" type="button" aria-expanded="false">
+                  <span>Como cadastrar um item encontrado</span>
+                  <span class="accordion-arrow" aria-hidden="true">⌄</span>
+                </button>
+                <div class="accordion-panel">
+                  <p>Clique em <strong>Cadastrar</strong>, informe o nome, categoria, local e data em que encontrou. Todo item entra automaticamente como <em>Aguardando identificação</em>.</p>
+                </div>
+              </article>
+
+              <article class="accordion-item">
+                <button class="accordion-btn" type="button" aria-expanded="false">
+                  <span>Como funciona a devolução responsável</span>
+                  <span class="accordion-arrow" aria-hidden="true">⌄</span>
+                </button>
+                <div class="accordion-panel">
+                  <p>Ao entregar o objeto, acesse <strong>Devolução</strong> e registre nome, turma ou setor e data. O histórico fica salvo para consulta e o item não pode mais ser editado.</p>
+                </div>
+              </article>
+            </div>
+
+            <aside class="recent-gold-card">
+              <div class="recent-card-head">
+                <div>
+                  <h3>Encontrados recentemente</h3>
+                </div>
+                <button class="recent-link" type="button" data-go="catalogo">Ver todos →</button>
+              </div>
+              <div class="recent-list" id="recentList"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 2: CATÁLOGO DE ITENS -->
+    <section class="content-view" id="view-catalogo">
+      <div class="page-container page-space">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">CENTRAL DE BUSCA</p>
+            <div class="header-title-row">
+              <h1>Catálogo de itens</h1>
+              <span class="result-pill" id="catalogResults">0 itens</span>
+            </div>
+          </div>
+          <button class="primary-button" id="catalogAdd" type="button">＋ Cadastrar objeto</button>
+        </div>
+
+        <div class="filter-card">
+          <div class="filter-row">
+            <label class="search-field">
+              <span class="sr-only">Buscar por nome ou descrição</span>
+              <span aria-hidden="true">⌕</span>
+              <input id="catalogSearch" type="search" placeholder="Nome ou descrição...">
+            </label>
+            <select id="statusFilter" aria-label="Filtrar por situação">
+              <option value="">Todas as situações</option>
+              <option value="ENCONTRADO">Aguardando identificação</option>
+              <option value="DEVOLVIDO">Devolvido</option>
+            </select>
+            <select id="categoryFilter" aria-label="Filtrar por categoria">
+              <option value="">Todas as categorias</option>
+            </select>
+            <select id="locationFilter" aria-label="Filtrar por local">
+              <option value="">Todos os locais</option>
+            </select>
+          </div>
+
+          <div class="filter-row-secondary">
+            <label class="date-filter"><span>De</span><input id="dateStartFilter" type="date"></label>
+            <label class="date-filter"><span>Até</span><input id="dateEndFilter" type="date"></label>
+            <select id="sortFilter" aria-label="Ordenar itens">
+              <option value="recentes">Mais recentes</option>
+              <option value="antigos">Mais antigos</option>
+              <option value="az">Nome (A–Z)</option>
+            </select>
+            <button class="secondary-button" id="clearFilters" type="button">Limpar filtros</button>
+          </div>
+        </div>
+
+        <div class="items-grid" id="catalogGrid"></div>
+        <div class="pagination-bar" id="catalogPagination" aria-label="Paginação do catálogo"></div>
+      </div>
+    </section>
+
+    <!-- TELA 3: DEVOLUÇÃO -->
+    <section class="content-view" id="view-devolucao">
+      <div class="page-container page-space">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">ENTREGA RESPONSÁVEL</p>
+            <h1>Registrar devolução</h1>
+          </div>
+        </div>
+
+        <div class="devolucao-layout">
+          <div class="panel-card top-green">
+            <h2 class="panel-title">Dados da entrega</h2>
+            <form id="returnForm" class="stack-form">
+              <label class="field">
+                <span>Objeto <i>*</i></span>
+                <select id="returnItem" required>
+                  <option value="">Selecione um item disponível</option>
+                </select>
+              </label>
+              <div class="form-grid">
+                <label class="field">
+                  <span>Nome de quem recebeu <i>*</i></span>
+                  <input id="receiverName" required maxlength="100" placeholder="Nome completo">
+                </label>
+                <label class="field">
+                  <span>Turma ou setor <i>*</i></span>
+                  <input id="receiverRef" required maxlength="100" placeholder="Ex.: 9º A ou Secretaria">
+                </label>
+              </div>
+              <label class="field">
+                <span>Data da devolução <i>*</i></span>
+                <input id="returnDate" type="date" required>
+              </label>
+              <label class="field">
+                <span>Observações (opcional)</span>
+                <textarea id="returnNotes" rows="3" maxlength="255" placeholder="Informações úteis para o registro"></textarea>
+              </label>
+              <p class="field-hint">Use apenas os dados necessários para confirmar a entrega.</p>
+              <div class="form-error" id="returnError" role="alert"></div>
+              <div class="form-actions">
+                <button class="green-button" type="submit">Confirmar devolução →</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-card top-blue">
+            <div class="panel-title-row">
+              <h2 class="panel-title">Aguardando devolução</h2>
+              <span class="count-pill" id="returnCount">0</span>
+            </div>
+            <div class="return-list" id="returnList"></div>
+          </div>
+        </div>
+
+        <div class="panel-card top-gold history-panel">
+          <div class="panel-title-row history-header">
+            <div class="history-title-group">
+              <h2 class="panel-title">Histórico de devoluções</h2>
+              <span class="count-pill" id="returnHistoryCount">0</span>
+            </div>
+            <div class="history-toolbar">
+              <label class="sr-only" for="historySearch">Filtrar histórico de devoluções</label>
+              <input id="historySearch" type="search" placeholder="Filtrar por item, recebedor ou turma...">
+              <button class="secondary-button" id="exportHistoryCsv" type="button">Exportar CSV</button>
+            </div>
+          </div>
+          <div class="history-list" id="returnHistoryList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 4: CADASTROS AUXILIARES (CATEGORIAS E LOCAIS) -->
+    <section class="content-view" id="view-auxiliares">
+      <div class="page-container page-space">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">ORGANIZAÇÃO</p>
+            <h1>Categorias e locais</h1>
+            <p id="auxApiNote" class="muted-note">Carregando cadastros…</p>
+          </div>
+        </div>
+
+        <div class="aux-grid">
+          <section class="panel-card top-blue">
+            <h2 class="panel-title">Categorias</h2>
+            <form id="categoryForm" class="aux-form">
+              <input type="hidden" id="editCategoryId">
+              <label class="sr-only" for="newCategory">Nome da categoria</label>
+              <input id="newCategory" required maxlength="100" placeholder="Nome da categoria">
+              <label class="sr-only" for="newCategoryDescription">Descrição da categoria</label>
+              <input id="newCategoryDescription" required maxlength="255" placeholder="Descrição breve">
+              <div class="aux-form-actions">
+                <button class="primary-button" id="categorySubmitBtn" type="submit">＋ Adicionar</button>
+                <button class="secondary-button hidden" id="cancelCategoryEdit" type="button">Cancelar</button>
+              </div>
+            </form>
+            <div class="aux-list" id="categoryList"></div>
+          </section>
+
+          <section class="panel-card top-gold">
+            <h2 class="panel-title">Locais</h2>
+            <form id="locationForm" class="aux-form">
+              <input type="hidden" id="editLocationId">
+              <label class="sr-only" for="newLocation">Nome do local</label>
+              <input id="newLocation" required maxlength="100" placeholder="Nome do local">
+              <label class="sr-only" for="newLocationBlock">Bloco do local</label>
+              <input id="newLocationBlock" required maxlength="100" placeholder="Bloco (ex.: Bloco A)">
+              <label class="sr-only" for="newLocationDescription">Descrição do local</label>
+              <input id="newLocationDescription" class="span-full" required maxlength="255" placeholder="Descrição do espaço">
+              <div class="aux-form-actions span-full">
+                <button class="primary-button" id="locationSubmitBtn" type="submit">＋ Adicionar</button>
+                <button class="secondary-button hidden" id="cancelLocationEdit" type="button">Cancelar</button>
+              </div>
+            </form>
+            <div class="aux-list" id="locationList"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 5: ITENS SALVOS -->
+    <section class="content-view" id="view-meus">
+      <div class="page-container page-space">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">LISTA PESSOAL</p>
+            <h1>Itens salvos</h1>
+          </div>
+          <button class="secondary-button hidden" id="clearSavedBtn" type="button">Limpar salvos</button>
+        </div>
+        <div class="items-grid" id="savedGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cec-footer">
+    <div class="page-container footer-inner">
+      <span><strong>Encontra CEC</strong> · Centro Educacional Cozzolino</span>
+      <span>Sistema de Achados e Perdidos</span>
+    </div>
+  </footer>
+
+  <!-- MODAL DE CADASTRO / EDIÇÃO DE ITEM -->
+  <div class="modal-backdrop" id="itemModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">REGISTRO DE OBJETO</p>
+          <h2 id="modalTitle">Cadastrar objeto</h2>
+        </div>
+        <button class="close-button" type="button" data-close="itemModal" aria-label="Fechar">×</button>
+      </div>
+      <form id="itemForm">
+        <input type="hidden" id="editId">
+        <div class="form-grid">
+          <label class="field full">
+            <span>Nome do objeto <i>*</i></span>
+            <input id="itemName" required maxlength="100" placeholder="Ex.: Garrafa azul">
+          </label>
+          <label class="field">
+            <span>Categoria <i>*</i></span>
+            <select id="itemCategory" required><option value="">Selecione uma categoria</option></select>
+          </label>
+          <label class="field">
+            <span>Onde foi encontrado? <i>*</i></span>
+            <select id="itemLocation" required><option value="">Selecione o local</option></select>
+          </label>
+          <label class="field">
+            <span>Data em que foi encontrado <i>*</i></span>
+            <input id="itemDate" type="date" required>
+          </label>
+          <label class="field">
+            <span>Link da foto (opcional)</span>
+            <input id="itemPhoto" type="url" maxlength="500" placeholder="https://exemplo.com/foto.jpg">
+          </label>
+          <div class="photo-preview full" id="photoPreview"></div>
+          <label class="field full">
+            <span>Descrição <i>*</i></span>
+            <textarea id="itemDescription" required maxlength="255" rows="3" placeholder="Cor, marca ou detalhes para ajudar na identificação..."></textarea>
+          </label>
+        </div>
+        <p class="field-hint">Todo novo item entra como “Aguardando identificação” até o registro de devolução.</p>
+        <div class="form-error" id="formError" role="alert"></div>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close="itemModal">Cancelar</button>
+          <button class="primary-button" type="submit">Salvar cadastro →</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- MODAL DE DETALHES DO ITEM -->
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
+    <section class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="close-button detail-close" type="button" data-close="detailModal" aria-label="Fechar">×</button>
+      <div id="detailContent"></div>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
